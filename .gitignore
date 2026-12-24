@@ -1,6 +1,6 @@
 node_modules
-datos
-respaldos
+/datos
+/respaldos
 *.log
 .env
 .env.*
