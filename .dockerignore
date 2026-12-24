@@ -1,0 +1,9 @@
+.git
+node_modules
+datos
+respaldos
+pruebas
+.env*
+*.pdf
+traefik
+README.md

@@ -1,38 +1,18 @@
-# Stage 1: Build frontend
-FROM node:20-alpine AS frontend-builder
-
+FROM node:24-alpine AS dependencias
 WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --omit=dev
 
-# Copy frontend package files
-COPY package*.json ./
-RUN npm install
-
-# Copy frontend source
-COPY . .
-
-# Build frontend
-RUN npm run build
-
-# Stage 2: Production image
-FROM node:20-alpine AS production
-
+FROM node:24-alpine
+RUN apk add --no-cache su-exec
+ENV NODE_ENV=production DATOS=/app/datos
 WORKDIR /app
-
-# Copy server files
-COPY server/package*.json ./server/
-RUN cd server && npm install --production
-
-COPY server/ ./server/
-
-# Copy built frontend
-COPY --from=frontend-builder /app/dist ./dist
-
-# Create uploads directory
-RUN mkdir -p ./server/uploads
-
-# Expose port
+COPY --from=dependencias /app/node_modules ./node_modules
+COPY package.json entrada.sh ./
+COPY src ./src
+COPY publico ./publico
+RUN chmod +x entrada.sh
 EXPOSE 3001
-
-# Start server
-WORKDIR /app/server
-CMD ["node", "index.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO- http://127.0.0.1:3001/salud || exit 1
+ENTRYPOINT ["./entrada.sh"]
+CMD ["node", "src/servidor.js"]

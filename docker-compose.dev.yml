@@ -1,0 +1,32 @@
+# Para trabajar en la compu: docker compose -f docker-compose.dev.yml up
+name: portfolio-dev
+services:
+  portfolio:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm ci && node --watch src/servidor.js"
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - .:/app
+      - modulos:/app/node_modules
+      - datos:/datos
+    environment:
+      DATOS: /datos
+      SITIO_URL: http://localhost:3001
+      ADMIN_PASSWORD: solo-para-desarrollo
+      SMTP_HOST: ${SMTP_HOST:-correo}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      CORREO_DE: ${CORREO_DE:-portfolio@example.com}
+      CORREO_PARA: ${CORREO_PARA:-francisco@example.com}
+  # Bandeja de prueba, mientras no haya un .env con un correo real: http://localhost:8027
+  correo:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8027:8025"
+
+volumes:
+  modulos:
+  datos:

@@ -6,13 +6,17 @@ services:
     expose:
       - "3001"
     volumes:
-      - portfolio_uploads:/app/server/uploads
-      - portfolio_data:/app/server/data
+      # Mismo volumen que el sitio anterior: de ahí se importan los mensajes viejos.
+      - portfolio_data:/app/datos
     environment:
-      - NODE_ENV=production
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme123}
-      - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - CONTACT_EMAIL=${CONTACT_EMAIL:-franciscomontiron@gmail.com}
+      SITIO_URL: https://franciscomontiron.cloud
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en el archivo .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      CORREO_DE: ${CORREO_DE:-}
+      CORREO_PARA: ${CORREO_PARA:-${CONTACT_EMAIL:-}}
     networks:
       - web
     labels:
@@ -23,7 +27,6 @@ services:
       - traefik.http.services.portfolio.loadbalancer.server.port=3001
 
 volumes:
-  portfolio_uploads:
   portfolio_data:
 
 networks:
